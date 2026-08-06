@@ -1,26 +1,366 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ────────────────────────────────────────────────────────────
+   ATLAS FORGE — design tokens
+
+   Dark, industrial, cinematic. Near-black stock, cold neutral
+   greys, bone type, and a single ember accent used at roughly
+   two percent coverage.
+
+   `paper` and `ink` are role names, not literal colours: paper
+   is the stock the site is printed on, ink is what is written
+   on it. Here the stock is carbon and the ink is bone. The
+   metaphor survives the inversion, which is why every
+   `bg-paper` / `text-ink` in the components still reads
+   correctly without a rename.
+   ──────────────────────────────────────────────────────────── */
+
+@theme {
+  /* surfaces — cold, never blue-black */
+  --color-paper: #0a0a0b;
+  --color-raised: #131316;
+  --color-linen: #1a1a1e;
+  --color-sand: #26262b;
+
+  /* type + rules, dim to bright */
+  --color-stone: #5e5e67;
+  --color-ash: #7a7a84;
+  --color-slate: #a2a2ac;
+  --color-graphite: #c9c9d1;
+  --color-ink: #f4f3f0;
+
+  /* the one accent — forge heat */
+  --color-clay: #e2643a;
+  --color-clay-soft: #f0895e;
+  --color-clay-tint: #2a1710;
+
+  --font-display: "Satoshi", "Neue Montreal", var(--font-fallback),
+    ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "General Sans", "Satoshi", var(--font-fallback), ui-sans-serif,
+    system-ui, sans-serif;
+
+  /* Two curves for the whole site. Anything else is noise. */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    min-width: 0;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  html {
+    background: var(--color-paper);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-variant-numeric: tabular-nums;
+    /* Clipping the body alone leaves the root scrollable by whatever
+       overflows it. `clip` rather than `hidden` so the root never becomes a
+       scroll container — Lenis keeps the window, and sticky keeps working. */
+    overflow-x: clip;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    overflow-x: clip;
+    isolation: isolate;
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    /* Luxury sits at 400–500, never at 700. Weight is not emphasis. */
+    font-weight: 500;
+    letter-spacing: -0.028em;
+    line-height: 1;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  html.cursor-hidden,
+  html.cursor-hidden * {
+    cursor: none !important;
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+
+  /* An anchor jump aligns a section's top with the viewport's, which parks
+     its heading directly under the fixed masthead. This clears it. */
+  section[id] {
+    scroll-margin-top: 5.5rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ────────────────────────────────────────────────────────────
+   Typography
+   ──────────────────────────────────────────────────────────── */
+
+/* Sized so the hero's full composition — headline, type band and the numbers
+   under it — lands inside a single viewport at 1512×860. */
+@utility display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 11vw, 10rem);
+  line-height: 0.86;
+  letter-spacing: -0.042em;
+  font-weight: 500;
+}
+
+@utility display-lg {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5.6vw, 5.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.032em;
+  font-weight: 500;
+}
+
+@utility display-md {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.6vw, 3.2rem);
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+  font-weight: 500;
+}
+
+/* Small caps label. Letter-spaced sans rather than a mono — a monospace
+   eyebrow reads as engineering, and this is a boutique. */
+@utility label {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ash);
+  line-height: 1;
+}
+
+@utility lede {
+  font-size: clamp(1.0625rem, 1.15vw, 1.3125rem);
+  line-height: 1.62;
+  letter-spacing: -0.008em;
+  color: var(--color-slate);
+  font-weight: 400;
+}
+
+@utility body-sm {
+  font-size: 0.9375rem;
+  line-height: 1.68;
+  color: var(--color-slate);
+}
+
+/* ────────────────────────────────────────────────────────────
+   Layout
+   ──────────────────────────────────────────────────────────── */
+
+@utility shell {
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.5rem, 5vw, 6rem);
+}
+
+/* Sections breathe. This is the single largest lever on perceived quality.
+   Driven mostly by viewport *width*, not height: on a phone `12vh` of a tall
+   844px screen bought 100px of nothing at both ends of every section, and a
+   six-section page paid for it twelve times. Wide screens land in the same
+   place they did before. */
+@utility section-pad {
+  padding-block: clamp(4rem, 6vw + 2vh, 9rem);
+}
+
+@utility rule {
+  border-top: 1px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
+}
+
+@utility hairline {
+  border: 1px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
+}
+
+@utility edge-fade-x {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+}
+
+/* ────────────────────────────────────────────────────────────
+   Surfaces
+   ──────────────────────────────────────────────────────────── */
+
+@utility card {
+  background: var(--color-raised);
+  border: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
+  box-shadow:
+    0 1px 0 0 color-mix(in oklab, var(--color-ink) 6%, transparent) inset,
+    0 24px 60px -30px rgb(0 0 0 / 0.8);
+}
+
+@utility card-flat {
+  background: var(--color-linen);
+  border: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent);
+}
+
+/* Frosted, used only for the masthead. */
+@utility frost {
+  background: color-mix(in oklab, var(--color-paper) 74%, transparent);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+}
+
+/* Film grain. On dark stock grain lifts, so this screens rather than
+   multiplies — the opposite of what the light theme needed. */
+@utility grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  z-index: 90;
+}
+
+/* ────────────────────────────────────────────────────────────
+   Motion
+   ──────────────────────────────────────────────────────────── */
+
+@keyframes marquee-x {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes breathe-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@utility marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-x var(--marquee-duration, 60s) linear infinite;
+}
+
+/* Split-text primitives — the mask never moves, only its contents. */
+.split-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.split-mask > span {
+  display: inline-block;
+  will-change: transform;
+}
+
+.no-bar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* A single underline that draws from the left on hover. */
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-out-soft);
+}
+.link-underline:hover::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .grain {
+    display: none;
+  }
 }
